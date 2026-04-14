@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Panen Padi - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Sembunyikan dashboard secara default */
+        #mainContent {
+            display: none;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 font-sans">
+
+    <div id="loginPage" class="fixed inset-0 flex items-center justify-center bg-green-800 z-50">
+        <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md">
+            <div class="text-center mb-8">
+                <span class="text-5xl">🌾</span>
+                <h2 class="text-2xl font-bold text-gray-800 mt-4">Login Sistem Panen</h2>
+                <p class="text-gray-500">Masukkan kredensial Anda</p>
+            </div>
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Username</label>
+                    <input type="text" id="username"
+                        class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-green-500 outline-none"
+                        placeholder="admin" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Password</label>
+                    <input type="password" id="password"
+                        class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-green-500 outline-none"
+                        placeholder="12345" required>
+                </div>
+                <div id="loginError" class="text-red-500 text-sm hidden text-center">Username atau Password salah!</div>
+                <button type="submit"
+                    class="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition shadow-lg">Masuk
+                    Ke Dashboard</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="mainContent" class="container mx-auto p-4 md:p-6">
+        <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            <h1 class="text-3xl font-bold text-green-700">🌾 Dashboard Manajemen Panen</h1>
+            <div class="flex items-center gap-4">
+                <span class="text-gray-600 italic">Selamat Datang, <strong id="userDisplay"></strong></span>
+                <button onclick="logout()"
+                    class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition text-sm">Logout</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div class="bg-white p-4 rounded-lg shadow border-l-4 border-blue-500">
+                <p class="text-sm text-gray-500 font-semibold">Total Pengeluaran</p>
+                <p id="totalPengeluaran" class="text-xl font-bold text-gray-800">Rp 0</p>
+            </div>
+            <div class="bg-white p-4 rounded-lg shadow border-l-4 border-green-500">
+                <p class="text-sm text-gray-500 font-semibold">Total Pendapatan</p>
+                <p id="totalPendapatan" class="text-xl font-bold text-gray-800">Rp 0</p>
+            </div>
+            <div class="bg-white p-4 rounded-lg shadow border-l-4 border-yellow-500">
+                <p class="text-sm text-gray-500 font-semibold">Keuntungan Bersih</p>
+                <p id="keuntunganBersih" class="text-xl font-bold text-gray-800">Rp 0</p>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">Grafik Tren Tahunan</h2>
+            <div class="h-64 md:h-96">
+                <canvas id="myChart"></canvas>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="bg-white p-6 rounded-lg shadow-md h-fit">
+                <h2 class="text-xl font-semibold mb-4 text-gray-700">Input Data Panen</h2>
+                <form id="panenForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Tahun/Label</label>
+                        <input type="text" id="tahun" class="w-full p-2 border rounded" placeholder="Contoh: 2024"
+                            required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Harga Pupuk (Rp)</label>
+                        <input type="number" id="hargaPupuk" class="w-full p-2 border rounded" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Biaya Operasional Lain (Rp)</label>
+                        <input type="number" id="biayaLain" class="w-full p-2 border rounded" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Pendapatan Panen (Rp)</label>
+                        <input type="number" id="pendapatan" class="w-full p-2 border rounded" required>
+                    </div>
+                    <button type="submit"
+                        class="w-full bg-green-600 text-white py-2 rounded font-bold hover:bg-green-700 transition">Simpan
+                        & Update Grafik</button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow-md overflow-x-auto">
+                <h2 class="text-xl font-semibold mb-4 text-gray-700">Riwayat Data Tersimpan</h2>
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-200">
+                            <th class="p-3 border text-sm">Tahun</th>
+                            <th class="p-3 border text-sm">Pupuk</th>
+                            <th class="p-3 border text-sm">Total Biaya</th>
+                            <th class="p-3 border text-sm">Pendapatan</th>
+                            <th class="p-3 border text-sm">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- LOGIKA LOGIN ---
+        const loginForm = document.getElementById('loginForm');
+        const loginPage = document.getElementById('loginPage');
+        const mainContent = document.getElementById('mainContent');
+        const loginError = document.getElementById('loginError');
+
+        // Data login sederhana (Username: admin, Pass: 12345)
+        const ADMIN_USER = "admin";
+        const ADMIN_PASS = "12345";
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+
+            if (user === ADMIN_USER && pass === ADMIN_PASS) {
+                sessionStorage.setItem('isLoggedIn', 'true');
+                sessionStorage.setItem('username', user);
+                checkLogin();
+            } else {
+                loginError.classList.remove('hidden');
+            }
+        });
+
+        function checkLogin() {
+            if (sessionStorage.getItem('isLoggedIn') === 'true') {
+                loginPage.style.display = 'none';
+                mainContent.style.display = 'block';
+                document.getElementById('userDisplay').innerText = sessionStorage.getItem('username');
+                initChart();
+                updateUI();
+            } else {
+                loginPage.style.display = 'flex';
+                mainContent.style.display = 'none';
+            }
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            location.reload();
+        }
+
+        // --- LOGIKA DATA PANEN ---
+        let dataPanen = JSON.parse(localStorage.getItem('dataPanenPadi')) || [];
+        let myChart;
+
+        function initChart() {
+            if (myChart) myChart.destroy(); // Cegah duplikasi chart
+            const ctx = document.getElementById('myChart').getContext('2d');
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dataPanen.map(item => item.tahun),
+                    datasets: [
+                        {
+                            label: 'Harga Pupuk',
+                            data: dataPanen.map(item => item.pupuk),
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Pendapatan Panen',
+                            data: dataPanen.map(item => item.pendapatan),
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            fill: true,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        const panenForm = document.getElementById('panenForm');
+        panenForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const item = {
+                id: Date.now(),
+                tahun: document.getElementById('tahun').value,
+                pupuk: parseInt(document.getElementById('hargaPupuk').value),
+                biayaLain: parseInt(document.getElementById('biayaLain').value),
+                pendapatan: parseInt(document.getElementById('pendapatan').value)
+            };
+            dataPanen.push(item);
+            localStorage.setItem('dataPanenPadi', JSON.stringify(dataPanen));
+            updateUI();
+            panenForm.reset();
+        });
+
+        function hapusData(id) {
+            if (confirm('Hapus data ini?')) {
+                dataPanen = dataPanen.filter(item => item.id !== id);
+                localStorage.setItem('dataPanenPadi', JSON.stringify(dataPanen));
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            const tabelBody = document.getElementById('tabelBody');
+            tabelBody.innerHTML = '';
+            let totalKeluar = 0, totalDapat = 0;
+
+            dataPanen.sort((a, b) => a.tahun.localeCompare(b.tahun));
+
+            dataPanen.forEach(item => {
+                const totalBiaya = item.pupuk + item.biayaLain;
+                totalKeluar += totalBiaya;
+                totalDapat += item.pendapatan;
+
+                tabelBody.innerHTML += `
+                    <tr class="border-b hover:bg-gray-50 text-sm">
+                        <td class="p-3 border">${item.tahun}</td>
+                        <td class="p-3 border">Rp ${item.pupuk.toLocaleString()}</td>
+                        <td class="p-3 border">Rp ${totalBiaya.toLocaleString()}</td>
+                        <td class="p-3 border text-green-600 font-bold">Rp ${item.pendapatan.toLocaleString()}</td>
+                        <td class="p-3 border text-center">
+                            <button onclick="hapusData(${item.id})" class="text-red-500 hover:text-red-700">❌</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('totalPengeluaran').innerText = `Rp ${totalKeluar.toLocaleString()}`;
+            document.getElementById('totalPendapatan').innerText = `Rp ${totalDapat.toLocaleString()}`;
+            document.getElementById('keuntunganBersih').innerText = `Rp ${(totalDapat - totalKeluar).toLocaleString()}`;
+
+            if (myChart) {
+                myChart.data.labels = dataPanen.map(item => item.tahun);
+                myChart.data.datasets[0].data = dataPanen.map(item => item.pupuk);
+                myChart.data.datasets[1].data = dataPanen.map(item => item.pendapatan);
+                myChart.update();
+            }
+        }
+
+        // Jalankan pengecekan login saat load
+        window.onload = checkLogin;
+    </script>
+</body>
+
+</html>
